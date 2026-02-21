@@ -62,5 +62,3 @@ nohup ./englishRelief &
 ```
 
 ---
-
-Made with ❤️ by Jimmy
