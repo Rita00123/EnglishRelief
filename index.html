@@ -1,0 +1,1708 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Relief - 解压英语</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.7.14/dist/vue.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        #app {
+            width: 100%;
+            max-width: 420px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        /* 通用头部样式 */
+        .page-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .page-header .icon-btn {
+            position: absolute;
+            top: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            font-size: 20px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .page-header .icon-btn.back-btn {
+            background: #ffffff;
+            color: #666666;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+        }
+
+        .page-header .icon-btn.back-btn:hover {
+            background: #ffffff;
+            transform: scale(1.05);
+        }
+
+        .arrow-icon {
+            width: 18px;
+            height: 18px;
+            display: block;
+        }
+
+        .arrow-icon path {
+            stroke: currentColor;
+            stroke-width: 2.5;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .page-header .icon-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+
+        .page-header .icon-btn.left {
+            left: 20px;
+        }
+
+        .page-header .icon-btn.right {
+            right: 20px;
+        }
+
+        .page-header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .page-header .subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        /* 计划看板页 */
+        .dashboard-content {
+            padding: 30px 20px;
+        }
+
+        .progress-ring {
+            width: 120px;
+            height: 120px;
+            margin: 20px auto;
+            position: relative;
+        }
+
+        .progress-ring svg {
+            transform: rotate(-90deg);
+        }
+
+        .progress-ring .progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 28px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .cycle-info {
+            text-align: center;
+            margin: 20px 0;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .day-dots {
+            display: grid;
+            grid-template-columns: repeat(5, 32px);
+            justify-content: center;
+            column-gap: 10px;
+            row-gap: 10px;
+            margin: 20px 0;
+        }
+
+        .day-dot {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            background: #f0f0f0;
+        }
+
+        .day-dot.completed {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .check-icon {
+            width: 30px;
+            height: 30px;
+            display: block;
+        }
+
+        .check-icon path {
+            stroke: #ffffff;
+            stroke-width: 2.5;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .day-dot.current {
+            background: #FF9800;
+            color: white;
+        }
+
+        .today-progress {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .today-progress .number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 10px 0;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn-secondary {
+            width: 100%;
+            padding: 16px;
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        /* 核心练习页 */
+        .practice-content {
+            padding: 40px 20px;
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+        }
+
+        .sentence-card {
+            background: #f8f9fa;
+            border-radius: 20px;
+            padding: 40px 30px;
+            margin: 0 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .sentence-card.swipe-left {
+            animation: swipeLeft 0.3s ease-out;
+        }
+
+        .sentence-card.swipe-right {
+            animation: swipeRight 0.3s ease-out;
+        }
+
+        @keyframes swipeLeft {
+            0% { transform: translateX(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateX(-100%) rotate(-15deg); opacity: 0; }
+        }
+
+        @keyframes swipeRight {
+            0% { transform: translateX(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateX(100%) rotate(15deg); opacity: 0; }
+        }
+
+        .waveform {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 40px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.1); }
+        }
+
+        .wave-bars {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            height: 52px;
+        }
+
+        .wave-hint {
+            margin-top: 12px;
+            font-size: 13px;
+            color: #b0b6bf;
+        }
+
+        .wave-bars span {
+            width: 8px;
+            height: 22px;
+            background: #9aa0a6;
+            border-radius: 8px;
+            animation: wave 1.1s ease-in-out infinite;
+        }
+
+        .wave-bars span:nth-child(2) {
+            animation-delay: 0.15s;
+            height: 32px;
+        }
+
+        .wave-bars span:nth-child(3) {
+            animation-delay: 0.3s;
+            height: 42px;
+        }
+
+        .wave-bars span:nth-child(4) {
+            animation-delay: 0.45s;
+            height: 28px;
+        }
+
+        @keyframes wave {
+            0%, 100% { transform: scaleY(0.6); opacity: 0.6; }
+            50% { transform: scaleY(1.2); opacity: 1; }
+        }
+
+        .sentence-text {
+            font-size: 20px;
+            line-height: 1.8;
+            text-align: center;
+            color: #333;
+            user-select: none;
+        }
+
+        .sentence-text .word {
+            cursor: pointer;
+            padding: 2px 4px;
+            border-radius: 4px;
+            transition: all 0.2s;
+            display: inline-block;
+        }
+
+        .sentence-text .word:hover {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .sentence-text .word.selected {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .interaction-hint {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 13px;
+            color: #999;
+        }
+
+        .practice-actions {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin: 18px 0 8px;
+        }
+
+        .practice-action-btn {
+            padding: 10px 18px;
+            border-radius: 999px;
+            border: 1px solid #e0e0e0;
+            background: #ffffff;
+            color: #666666;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .practice-action-btn .btn-icon {
+            width: 18px;
+            height: 18px;
+            display: block;
+        }
+
+        .practice-action-btn .btn-icon path,
+        .practice-action-btn .btn-icon polygon {
+            stroke: #9aa0a6;
+            stroke-width: 2;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .practice-action-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .swipe-buttons {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+            padding: 0 20px;
+        }
+
+        .swipe-btn {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            border: none;
+            font-size: 32px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .swipe-btn .arrow-icon {
+            width: 28px;
+            height: 28px;
+        }
+
+        .swipe-btn.left {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+        }
+
+        .swipe-btn.right {
+            background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%);
+        }
+
+        .swipe-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .swipe-label {
+            font-size: 14px;
+            color: #666;
+            margin-top: 8px;
+        }
+
+        /* Toast提示 */
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 14px;
+            animation: fadeInOut 2s ease-in-out;
+            z-index: 1000;
+        }
+
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translateX(-50%) translateY(20px); }
+            10%, 90% { opacity: 1; transform: translateX(-50%) translateY(0); }
+            100% { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+        }
+
+        /* 词卡弹窗 */
+        .word-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .word-popup-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 350px;
+            animation: slideUp 0.3s;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .word-popup h3 {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 0;
+        }
+
+        .word-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .word-audio-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 1px solid #e0e0e0;
+            background: #f8f9fa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .word-audio-btn:hover {
+            background: #ffffff;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        }
+
+        .word-audio-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .word-audio-btn svg path {
+            stroke: #8e9aa6;
+            stroke-width: 2;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .word-popup .phonetic {
+            color: #999;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        .synonyms {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+
+        .synonyms h4 {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .synonyms .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .synonyms .tag {
+            background: white;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 14px;
+            color: #667eea;
+            border: 1px solid #667eea;
+        }
+
+        .word-popup-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .word-popup-buttons button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .word-popup-buttons .btn-close {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .word-popup-buttons .btn-add {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        /* 诊断复习页 */
+        .review-content {
+            padding: 30px 20px;
+        }
+
+        .review-header {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .review-header h2 {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .review-header .count {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .word-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 20px;
+            padding: 40px 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .word-card h3 {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .word-card .meaning {
+            font-size: 18px;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .word-card .phonetic-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+
+        .word-card .phonetic-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .word-card .divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.3);
+            margin: 20px 0;
+        }
+
+        .word-card .source {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-bottom: 10px;
+        }
+
+        .word-card .example {
+            font-size: 16px;
+            font-style: italic;
+            opacity: 0.9;
+        }
+
+        .review-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .review-buttons button {
+            flex: 1;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .review-buttons .btn-next {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .review-buttons .btn-remembered {
+            background: #4CAF50;
+            color: white;
+        }
+
+        /* 计划制定页 */
+        .plan-content {
+            padding: 30px 20px;
+        }
+
+        .plan-section {
+            margin-bottom: 30px;
+        }
+
+        .plan-section h3 {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .movie-list {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 15px;
+        }
+
+        .movie-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .movie-item:hover {
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .movie-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 12px;
+            cursor: pointer;
+        }
+
+        .intensity-options {
+            display: flex;
+            gap: 15px;
+        }
+
+        .intensity-option {
+            flex: 1;
+            padding: 15px;
+            background: #f8f9fa;
+            border: 2px solid transparent;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .intensity-option.selected {
+            background: #e3f2fd;
+            border-color: #667eea;
+        }
+
+        .intensity-option input[type="radio"] {
+            margin-right: 8px;
+        }
+
+        .plan-summary {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+
+        .plan-summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            font-size: 15px;
+        }
+
+        .plan-summary-item .label {
+            color: #666;
+        }
+
+        .plan-summary-item .value {
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        /* 台本库页 */
+        .library-content {
+            padding: 20px;
+        }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 15px 45px 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .search-box .search-icon {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 20px;
+            color: #999;
+        }
+
+        .script-list {
+            margin-bottom: 20px;
+        }
+
+        .script-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+        }
+
+        .script-item h3 {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .script-item .contributor {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .script-item .btn-add {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .script-item .btn-add:hover {
+            transform: scale(1.05);
+        }
+
+        .upload-section {
+            text-align: center;
+            padding: 30px 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .upload-section:hover {
+            background: #e3f2fd;
+        }
+
+        .upload-section .icon {
+            font-size: 48px;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .upload-section input[type="file"] {
+            display: none;
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-state .icon {
+            font-size: 80px;
+            opacity: 0.3;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            font-size: 20px;
+            color: #999;
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- 计划看板页 -->
+        <div v-if="currentPage === 'dashboard'" class="page">
+            <div class="page-header">
+                <button class="icon-btn left" @click="currentPage = 'plan'">⚙️</button>
+                <h1>2026年重启人生</h1>
+                <button class="icon-btn right" @click="currentPage = 'library'">👤</button>
+            </div>
+            <div class="dashboard-content">
+                <div class="progress-ring">
+                    <svg width="120" height="120">
+                        <circle cx="60" cy="60" r="54" stroke="#e0e0e0" stroke-width="8" fill="none"/>
+                        <circle cx="60" cy="60" r="54" stroke="#667eea" stroke-width="8" fill="none"
+                                :stroke-dasharray="339.292" 
+                                :stroke-dashoffset="339.292 * (1 - dashboard.progress / 100)"/>
+                    </svg>
+                    <div class="progress-text">{{ dashboard.progress }}%</div>
+                </div>
+                
+                <div class="cycle-info">
+                    第 {{ dashboard.currentCycle }} 周期进度:{{ dashboard.cycleStart }} ~ {{ dashboard.cycleEnd }}
+                </div>
+                
+                <div class="day-dots">
+                    <div v-for="(day, index) in dashboard.days" :key="index" 
+                         class="day-dot" 
+                         :class="day.status">
+                        <svg v-if="day.status === 'completed'" class="check-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M7.5 12.5l3 3 6-7" />
+                        </svg>
+                        <span v-else>{{ day.icon }}</span>
+                    </div>
+                </div>
+
+                <div class="today-progress">
+                    <div>今日进度</div>
+                    <div class="number">{{ dashboard.todayCount }} / {{ dashboard.todayTotal }}</div>
+                    <div style="color: #999; font-size: 14px;">句</div>
+                </div>
+
+                <button class="btn-primary" @click="startPractice">
+                    🚀 继续今日练习
+                </button>
+
+                <button class="btn-secondary" @click="currentPage = 'library'">
+                    📚 浏览台本库
+                </button>
+
+                <button class="btn-secondary" @click="currentPage = 'review'">
+                    🧩 诊断复习
+                </button>
+            </div>
+        </div>
+
+        <!-- 核心练习页 -->
+        <div v-if="currentPage === 'practice'" class="page">
+            <div class="page-header">
+                <button class="icon-btn left back-btn" @click="exitPractice" aria-label="返回">
+                    <svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M15 5l-7 7 7 7"/>
+                    </svg>
+                </button>
+                <h1>{{ currentMovie }}</h1>
+                <div class="subtitle">进度 {{ practiceProgress }}%</div>
+            </div>
+            
+            <div class="practice-content">
+                <div v-if="currentSentence" 
+                     class="sentence-card" 
+                     :class="swipeAnimation"
+                     @click="revealSentence"
+                     @touchstart="onSwipeStart"
+                     @touchend="onSwipeEnd">
+                    
+                    <div v-if="showSentence" class="sentence-text" @click.stop>
+                        <span v-for="(word, index) in currentSentence.words" 
+                              :key="index"
+                              class="word"
+                              :class="{ selected: word.selected }"
+                              @click="showWordDetail(word)"
+                              @dblclick="addToReview(word)">
+                            {{ word.text }}
+                        </span>
+                    </div>
+
+                    <div v-else class="sentence-text" style="color: #999;">
+                        <div class="wave-bars" aria-hidden="true">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                        <div class="wave-hint">点击原文</div>
+                    </div>
+
+                    <div class="interaction-hint" v-if="showSentence">
+                        👆 点击查词 | ✌️ 双击入库
+                    </div>
+                </div>
+
+                <div class="practice-actions">
+                    <button class="practice-action-btn" type="button" @click="playSentenceAudio()">
+                        <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M3 9v6" />
+                            <path d="M3 9l6-4v14l-6-4" />
+                            <path d="M14 8c1.5 1 2.5 2.6 2.5 4s-1 3-2.5 4" />
+                            <path d="M17 6c2.5 1.6 4 3.8 4 6s-1.5 4.4-4 6" />
+                        </svg>
+                        重听
+                    </button>
+                    <button class="practice-action-btn" type="button">
+                        <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <polygon points="12 3 15.2 9.1 22 10 17 14.4 18.2 21 12 17.8 5.8 21 7 14.4 2 10 8.8 9.1" />
+                        </svg>
+                        收藏
+                    </button>
+                </div>
+
+                <div class="swipe-buttons">
+                    <div style="text-align: center;">
+                        <button class="swipe-btn left" @click="swipeLeft" aria-label="懂了">
+                            <svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M15 5l-7 7 7 7"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <div style="text-align: center;">
+                        <button class="swipe-btn right" @click="swipeRight" aria-label="不懂">
+                            <svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M9 5l7 7-7 7"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- 诊断复习页 -->
+        <div v-if="currentPage === 'review'" class="page">
+            <div class="page-header">
+                <button class="icon-btn left back-btn" @click="currentPage = 'dashboard'" aria-label="返回">
+                    <svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M15 5l-7 7 7 7"/>
+                    </svg>
+                </button>
+                <h1>诊断复习</h1>
+            </div>
+            
+                <div class="review-content">
+                    <div v-if="currentReviewWord">
+                        <div style="text-align: center; margin-bottom: 20px; color: #999;">
+                            词卡 {{ currentReviewIndex + 1 }} / {{ reviewWords.length }}
+                        </div>
+
+                        <div class="word-card">
+                            <h3>{{ currentReviewWord.word }}</h3>
+                            <div class="meaning">{{ currentReviewWord.meaning }}</div>
+                            <button class="phonetic-btn" @click="playWordAudio(currentReviewWord.word)">🎧 {{ currentReviewWord.phonetic }}</button>
+
+                        
+                        <div class="divider"></div>
+                        
+                        <div class="source">来自台词:</div>
+                        <div class="example">"{{ currentReviewWord.sentence }}"</div>
+                    </div>
+
+                    <div class="review-buttons">
+                        <button class="btn-next" @click="nextReviewWord">下一个</button>
+                        <button class="btn-remembered" @click="markRemembered">我记住了</button>
+                    </div>
+                </div>
+
+                <div v-else class="empty-state">
+                    <div class="icon">✅</div>
+                    <h3>太棒了!今日无需复习</h3>
+                    <button class="btn-primary" @click="currentPage = 'dashboard'">返回首页</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 今日总结页 -->
+        <div v-if="currentPage === 'summary'" class="page">
+            <div class="page-header">
+                <button class="icon-btn left back-btn" @click="currentPage = 'dashboard'" aria-label="返回">
+                    <svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M15 5l-7 7 7 7"/>
+                    </svg>
+                </button>
+                <h1>今日总结</h1>
+            </div>
+            <div class="review-content">
+                <div class="review-header">
+                    <h2>🎉 今日目标达成</h2>
+                    <div class="count">干得漂亮!</div>
+                    <div>你已完成全部台词听力</div>
+                </div>
+                <button class="btn-primary" @click="startReview">
+                    开始诊断复习
+                </button>
+                <button class="btn-secondary" @click="currentPage = 'dashboard'">
+                    返回首页
+                </button>
+            </div>
+        </div>
+
+        <!-- 计划制定页 -->
+        <div v-if="currentPage === 'plan'" class="page">
+            <div class="page-header">
+                <button class="icon-btn left back-btn" @click="currentPage = 'dashboard'" aria-label="返回">
+                    <svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M15 5l-7 7 7 7"/>
+                    </svg>
+                </button>
+                <h1>定制学习计划</h1>
+            </div>
+            
+            <div class="plan-content">
+                <div class="plan-section">
+                    <h3>1. 选择你想攻克的电影台本 (可多选)</h3>
+                    <div class="movie-list">
+                        <label v-for="movie in availableMovies" 
+                               :key="movie.id" 
+                               class="movie-item">
+                            <input type="checkbox" 
+                                   v-model="movie.selected"
+                                   @change="calculatePlan">
+                            {{ movie.name }}
+                        </label>
+                    </div>
+                </div>
+
+                <div class="plan-section">
+                    <h3>2. 设定每日强度</h3>
+                    <div class="intensity-options">
+                        <label class="intensity-option" 
+                               :class="{ selected: dailyIntensity === 20 }">
+                            <input type="radio" 
+                                   name="intensity" 
+                                   value="20" 
+                                   v-model.number="dailyIntensity"
+                                   @change="calculatePlan">
+                            20句/天
+                        </label>
+                        <label class="intensity-option" 
+                               :class="{ selected: dailyIntensity === 50 }">
+                            <input type="radio" 
+                                   name="intensity" 
+                                   value="50" 
+                                   v-model.number="dailyIntensity"
+                                   @change="calculatePlan">
+                            50句/天
+                        </label>
+                    </div>
+                </div>
+
+                <div class="plan-section">
+                    <h3>3. 系统自动排期</h3>
+                    <div class="plan-summary">
+                        <div class="plan-summary-item">
+                            <span class="label">预计消耗:</span>
+                            <span class="value">{{ planSummary.cycles }} 个"10天周期"</span>
+                        </div>
+                        <div class="plan-summary-item">
+                            <span class="label">预计完成日期:</span>
+                            <span class="value">{{ planSummary.endDate }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn-primary" @click="confirmPlan">
+                    ✨ 确认并开启 2026 重启计划
+                </button>
+            </div>
+        </div>
+
+        <!-- 台本库/搜索页 -->
+        <div v-if="currentPage === 'library'" class="page">
+            <div class="page-header">
+                <button class="icon-btn left back-btn" @click="currentPage = 'dashboard'" aria-label="返回">
+                    <svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M15 5l-7 7 7 7"/>
+                    </svg>
+                </button>
+                <h1>台本库</h1>
+            </div>
+            
+            <div class="library-content">
+                <div class="search-box">
+                    <input type="text" 
+                           v-model="searchQuery" 
+                           placeholder="🔍 输入外文电影名搜索...">
+                    <span class="search-icon">🔍</span>
+                </div>
+
+                <div class="script-list">
+                    <div v-for="script in filteredScripts" 
+                         :key="script.id" 
+                         class="script-item">
+                        <h3>🎬 {{ script.name }}</h3>
+                        <div class="contributor">👤 贡献者: {{ script.contributor }}</div>
+                        <button class="btn-add" @click="addScriptToPlan(script)">
+                            + 加入我的计划
+                        </button>
+                    </div>
+                </div>
+
+                <label class="upload-section">
+                    <div class="icon">📤</div>
+                    <div style="font-size: 16px; color: #667eea; font-weight: bold;">
+                        上传新台本 (SRT/TXT)
+                    </div>
+                    <input type="file" accept=".srt,.txt" @change="uploadScript">
+                </label>
+            </div>
+        </div>
+
+        <!-- 词卡弹窗 -->
+        <div v-if="showPopup" class="word-popup" @click.self="showPopup = false">
+            <div class="word-popup-content">
+                <div class="word-title">
+                    <h3>{{ popupWord.text }}</h3>
+                    <button class="word-audio-btn" type="button" aria-label="重听单词" @click.stop="playWordAudio(popupWord.text)">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M4 10v4" />
+                            <path d="M4 10l6-4v12l-6-4" />
+                            <path d="M15 9c1.2 0.8 2 2 2 3s-0.8 2.2-2 3" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="phonetic">{{ popupWord.phonetic }}</div>
+                
+                <div class="synonyms">
+                    <h4>近义词:</h4>
+                    <div class="tags">
+                        <span v-for="(syn, index) in popupWord.synonyms" 
+                              :key="index" 
+                              class="tag">
+                            {{ syn }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="word-popup-buttons">
+                    <button class="btn-close" @click="showPopup = false">关闭</button>
+                    <button class="btn-add" @click="addToReviewFromPopup">加入复习</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast提示 -->
+        <div v-if="toast.show" class="toast">
+            {{ toast.message }}
+        </div>
+    </div>
+
+    <script>
+        new Vue({
+            el: '#app',
+            data: {
+                currentPage: 'dashboard', // dashboard, practice, review, plan, library
+                
+                // 计划看板数据
+                dashboard: {
+                    progress: 65,
+                    currentCycle: 4,
+                    cycleStart: '1/31',
+                    cycleEnd: '2/9',
+                    todayCount: 38,
+                    todayTotal: 50,
+                    days: [
+                        { icon: '✓', status: 'completed' },
+                        { icon: '✓', status: 'completed' },
+                        { icon: '✓', status: 'completed' },
+                        { icon: '✓', status: 'completed' },
+                        { icon: '✓', status: 'completed' },
+                        { icon: '✓', status: 'completed' },
+                        { icon: '✓', status: 'completed' },
+                        { icon: '⏳', status: 'current' },
+                        { icon: '', status: '' },
+                        { icon: '', status: '' }
+                    ]
+                },
+
+                // 练习数据
+                currentMovie: '《阿甘正传》',
+                practiceProgress: 52,
+                currentSentenceIndex: 0,
+                swipeAnimation: '',
+                showSentence: false,
+                touchStartX: 0,
+                touchStartY: 0,
+                sentences: [
+                    {
+                        text: 'Life is like a box of chocolates, you never know what you\'re gonna get.',
+                        words: []
+                    },
+                    {
+                        text: 'My mama always said life was like a box of chocolates.',
+                        words: []
+                    },
+                    {
+                        text: 'Stupid is as stupid does.',
+                        words: []
+                    },
+                    {
+                        text: 'I was reluctant to leave my comfort zone.',
+                        words: []
+                    },
+                    {
+                        text: 'Sometimes we all do things that just don\'t make no sense.',
+                        words: []
+                    }
+                ],
+
+                // 复习数据
+                reviewWords: [],
+                currentReviewIndex: 0,
+
+                // 计划制定数据
+                availableMovies: [
+                    { id: 1, name: '阿甘正传 (Forrest Gump)', selected: true, sentences: 1500 },
+                    { id: 2, name: '穿普拉达的女王 (The Devil Wears Prada)', selected: true, sentences: 1200 },
+                    { id: 3, name: '肖申克的救赎 (The Shawshank Redemption)', selected: false, sentences: 1800 },
+                    { id: 4, name: '当幸福来敲门 (The Pursuit of Happyness)', selected: false, sentences: 1400 }
+                ],
+                dailyIntensity: 50,
+                planSummary: {
+                    cycles: 0,
+                    endDate: ''
+                },
+
+                // 台本库数据
+                searchQuery: '',
+                scriptLibrary: [
+                    { id: 1, name: '肖申克的救赎 (Shawshank Redemption)', contributor: '吉米 (Jimmy)' },
+                    { id: 2, name: '教父 (The Godfather)', contributor: '艾米 (Amy)' },
+                    { id: 3, name: '泰坦尼克号 (Titanic)', contributor: '汤姆 (Tom)' },
+                    { id: 4, name: '盗梦空间 (Inception)', contributor: '莉莉 (Lily)' }
+                ],
+
+                // 弹窗数据
+                showPopup: false,
+                popupWord: {
+                    text: '',
+                    phonetic: '',
+                    synonyms: []
+                },
+
+                // Toast提示
+                toast: {
+                    show: false,
+                    message: ''
+                }
+            },
+
+            computed: {
+                currentSentence() {
+                    if (this.currentSentenceIndex < this.sentences.length) {
+                        return this.sentences[this.currentSentenceIndex];
+                    }
+                    return null;
+                },
+
+                currentReviewWord() {
+                    if (this.currentReviewIndex < this.reviewWords.length) {
+                        return this.reviewWords[this.currentReviewIndex];
+                    }
+                    return null;
+                },
+
+                filteredScripts() {
+                    if (!this.searchQuery) return this.scriptLibrary;
+                    return this.scriptLibrary.filter(script => 
+                        script.name.toLowerCase().includes(this.searchQuery.toLowerCase())
+                    );
+                }
+            },
+
+            mounted() {
+                this.initSentences();
+                this.calculatePlan();
+            },
+
+            methods: {
+                // 初始化句子,将文本拆分为单词
+                initSentences() {
+                    this.sentences.forEach(sentence => {
+                        sentence.words = sentence.text.split(' ').map(word => ({
+                            text: word,
+                            selected: false,
+                            phonetic: this.getPhonetic(word),
+                            synonyms: this.getSynonyms(word),
+                            meaning: this.getMeaning(word)
+                        }));
+                    });
+                },
+
+                // 模拟获取音标
+                getPhonetic(word) {
+                    const phonetics = {
+                        'Life': '/laɪf/',
+                        'box': '/bɑːks/',
+                        'chocolates': '/ˈtʃɑːklɪts/',
+                        'reluctant': '/rɪˈlʌktənt/',
+                        'comfort': '/ˈkʌmfərt/',
+                        'zone': '/zoʊn/'
+                    };
+                    return phonetics[word.replace(/[,.']/g, '')] || '/ˈwɜːrd/';
+                },
+
+                // 模拟获取近义词
+                getSynonyms(word) {
+                    const synonymsMap = {
+                        'Life': ['existence', 'living', 'being'],
+                        'box': ['container', 'case', 'package'],
+                        'chocolates': ['candy', 'sweets', 'confection'],
+                        'reluctant': ['unwilling', 'hesitant', 'disinclined'],
+                        'comfort': ['ease', 'relaxation', 'contentment']
+                    };
+                    return synonymsMap[word.replace(/[,.']/g, '')] || ['similar', 'alike'];
+                },
+
+                // 模拟获取中文释义
+                getMeaning(word) {
+                    const meanings = {
+                        'Life': '生活',
+                        'box': '盒子',
+                        'chocolates': '巧克力',
+                        'reluctant': '不情愿的',
+                        'comfort': '舒适',
+                        'zone': '区域'
+                    };
+                    return meanings[word.replace(/[,.']/g, '')] || '词汇';
+                },
+
+                // 开始练习
+                startPractice() {
+                    this.currentPage = 'practice';
+                    this.currentSentenceIndex = 0;
+                    this.showSentence = false;
+                    this.playSentenceAudio();
+                },
+
+                // 退出练习
+                exitPractice() {
+                    this.currentPage = 'dashboard';
+                },
+
+                // 显示单词详情
+                showWordDetail(word) {
+                    if (!this.showSentence) {
+                        return;
+                    }
+                    this.popupWord = {
+                        text: word.text.replace(/[,.']/g, ''),
+                        phonetic: word.phonetic,
+                        synonyms: word.synonyms
+                    };
+                    this.showPopup = true;
+                },
+
+                // 播放单词音频（使用浏览器 TTS）
+                playWordAudio(text) {
+                    if (!text || !window.speechSynthesis) {
+                        return;
+                    }
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = 'en-US';
+                    utterance.rate = 0.9;
+                    window.speechSynthesis.cancel();
+                    window.speechSynthesis.speak(utterance);
+                },
+
+                // 播放句子音频（使用浏览器 TTS）
+                playSentenceAudio() {
+                    const text = this.currentSentence && this.currentSentence.text;
+                    if (!text || !window.speechSynthesis) {
+                        return;
+                    }
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = 'en-US';
+                    utterance.rate = 0.95;
+                    window.speechSynthesis.cancel();
+                    window.speechSynthesis.speak(utterance);
+                },
+
+                // 点击显示句子
+                revealSentence() {
+                    if (!this.showSentence) {
+                        this.showSentence = true;
+                    }
+                },
+
+                // 记录手指起点
+                onSwipeStart(event) {
+                    const touch = event.changedTouches[0];
+                    this.touchStartX = touch.clientX;
+                    this.touchStartY = touch.clientY;
+                },
+
+                // 判断左右滑
+                onSwipeEnd(event) {
+                    const touch = event.changedTouches[0];
+                    const deltaX = touch.clientX - this.touchStartX;
+                    const deltaY = touch.clientY - this.touchStartY;
+                    const threshold = 40;
+
+                    if (Math.abs(deltaX) < threshold || Math.abs(deltaX) < Math.abs(deltaY)) {
+                        return;
+                    }
+
+                    if (deltaX < 0) {
+                        this.swipeLeft();
+                    } else {
+                        this.swipeRight();
+                    }
+                },
+
+                // 双击加入复习
+                addToReview(word) {
+                    const cleanWord = word.text.replace(/[,.']/g, '');
+                    
+                    // 检查是否已存在
+                    if (!this.reviewWords.find(w => w.word === cleanWord)) {
+                        this.reviewWords.push({
+                            word: cleanWord,
+                            meaning: word.meaning,
+                            phonetic: word.phonetic,
+                            sentence: this.currentSentence.text
+                        });
+                        
+                        word.selected = true;
+                        this.showToast(`"${cleanWord}" 已加入诊断复习库`);
+                    }
+                },
+
+                // 从弹窗加入复习
+                addToReviewFromPopup() {
+                    const word = this.currentSentence.words.find(w => 
+                        w.text.replace(/[,.']/g, '') === this.popupWord.text
+                    );
+                    if (word) {
+                        this.addToReview(word);
+                    }
+                    this.showPopup = false;
+                },
+
+                // 左滑(懂了)
+                swipeLeft() {
+                    this.swipeAnimation = 'swipe-left';
+                    setTimeout(() => {
+                        this.nextSentence();
+                    }, 300);
+                },
+
+                // 右滑(不懂)
+                swipeRight() {
+                    this.swipeAnimation = 'swipe-right';
+                    
+                    // 自动将句子中的难词加入复习
+                    this.currentSentence.words.forEach(word => {
+                        const cleanWord = word.text.replace(/[,.']/g, '');
+                        if (cleanWord.length > 4 && !this.reviewWords.find(w => w.word === cleanWord)) {
+                            this.reviewWords.push({
+                                word: cleanWord,
+                                meaning: word.meaning,
+                                phonetic: word.phonetic,
+                                sentence: this.currentSentence.text
+                            });
+                        }
+                    });
+                    
+                    setTimeout(() => {
+                        this.nextSentence();
+                        if (this.currentSentence) {
+                            this.playSentenceAudio();
+                        }
+                    }, 300);
+                },
+
+                // 下一个句子
+                nextSentence() {
+                    this.swipeAnimation = '';
+                    this.currentSentenceIndex++;
+                    this.showSentence = false;
+                    
+                    // 更新进度
+                    this.dashboard.todayCount++;
+                    this.practiceProgress = Math.round((this.currentSentenceIndex / this.sentences.length) * 100);
+                    
+                    // 如果完成所有句子
+                    if (this.currentSentenceIndex >= this.sentences.length) {
+                        this.showToast('今日练习完成!');
+                        setTimeout(() => {
+                            this.currentPage = 'summary';
+                            this.currentReviewIndex = 0;
+                        }, 1500);
+                    }
+                },
+
+                // 下一个复习单词
+                nextReviewWord() {
+                    this.currentReviewIndex++;
+                    if (this.currentReviewIndex >= this.reviewWords.length) {
+                        this.showToast('🎉 复习完成!');
+                        setTimeout(() => {
+                            this.currentPage = 'dashboard';
+                            this.reviewWords = [];
+                            this.currentReviewIndex = 0;
+                        }, 1500);
+                    } else if (this.currentReviewWord) {
+                        this.playWordAudio(this.currentReviewWord.word);
+                    }
+                },
+
+                // 标记已记住
+                markRemembered() {
+                    this.reviewWords.splice(this.currentReviewIndex, 1);
+                    if (this.reviewWords.length === 0) {
+                        this.showToast('🎉 全部记住了!');
+                        setTimeout(() => {
+                            this.currentPage = 'dashboard';
+                        }, 1500);
+                    } else if (this.currentReviewWord) {
+                        this.playWordAudio(this.currentReviewWord.word);
+                    }
+                },
+
+                // 开始诊断复习
+                startReview() {
+                    this.currentPage = 'review';
+                    this.currentReviewIndex = 0;
+                    if (this.currentReviewWord) {
+                        this.playWordAudio(this.currentReviewWord.word);
+                    }
+                },
+
+                // 计算学习计划
+                calculatePlan() {
+                    const selectedMovies = this.availableMovies.filter(m => m.selected);
+                    const totalSentences = selectedMovies.reduce((sum, m) => sum + m.sentences, 0);
+                    const totalDays = Math.ceil(totalSentences / this.dailyIntensity);
+                    const cycles = Math.ceil(totalDays / 10);
+                    
+                    this.planSummary.cycles = cycles;
+                    
+                    const today = new Date();
+                    const endDate = new Date(today.getTime() + totalDays * 24 * 60 * 60 * 1000);
+                    this.planSummary.endDate = `${endDate.getFullYear()}年${endDate.getMonth() + 1}月${endDate.getDate()}日`;
+                },
+
+                // 确认计划
+                confirmPlan() {
+                    this.showToast('✨ 计划已创建!开始你的英语之旅吧');
+                    setTimeout(() => {
+                        this.currentPage = 'dashboard';
+                    }, 1500);
+                },
+
+                // 添加台本到计划
+                addScriptToPlan(script) {
+                    this.showToast(`"${script.name}" 已加入计划`);
+                },
+
+                // 上传台本
+                uploadScript(event) {
+                    const file = event.target.files[0];
+                    if (file) {
+                        this.showToast(`正在上传 "${file.name}"...`);
+                    }
+                },
+
+                // 显示Toast
+                showToast(message) {
+                    this.toast.message = message;
+                    this.toast.show = true;
+                    setTimeout(() => {
+                        this.toast.show = false;
+                    }, 2000);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

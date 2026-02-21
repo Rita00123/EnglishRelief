@@ -1,0 +1,13 @@
+# 编译的二进制文件
+englishRelief
+
+# 日志文件
+*.log
+server.log
+
+# 音频文件（如果太大可以排除）
+# audio/
+
+# 系统文件
+.DS_Store
+*~
